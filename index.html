@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora QUICKI - Se Eriza la Iguana</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-XXXXXXXXXX');
+        
+        function trackEvent(action, category, label) {
+            if (typeof gtag !== 'undefined') {
+                gtag('event', action, {
+                    'event_category': category,
+                    'event_label': label
+                });
+            }
+        }
+    </script>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4e8ec 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #1a1a2e;
+        }
+
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .logo {
+            font-size: 14px;
+            color: #6b7280;
+            margin-bottom: 10px;
+            letter-spacing: 1px;
+        }
+
+        h1 {
+            font-size: 28px;
+            font-weight: 700;
+            color: #1a1a2e;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            font-size: 16px;
+            color: #6b7280;
+        }
+
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            margin-bottom: 20px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 8px;
+        }
+
+        .input-hint {
+            font-size: 12px;
+            color: #9ca3af;
+            font-weight: 400;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px 16px;
+            font-size: 18px;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            font-family: inherit;
+        }
+
+        input:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        input::placeholder {
+            color: #d1d5db;
+        }
+
+        .calculate-btn {
+            width: 100%;
+            padding: 16px;
+            font-size: 16px;
+            font-weight: 600;
+            color: white;
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .calculate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
+        }
+
+        .result-card {
+            display: none;
+            text-align: center;
+        }
+
+        .result-card.show {
+            display: block;
+        }
+
+        .result-value {
+            font-size: 48px;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .result-label {
+            font-size: 14px;
+            color: #6b7280;
+            margin-bottom: 20px;
+        }
+
+        .result-status {
+            display: inline-block;
+            padding: 10px 20px;
+            border-radius: 50px;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        .status-green { background: #d1fae5; color: #065f46; }
+        .status-yellow { background: #fef3c7; color: #92400e; }
+        .status-orange { background: #ffedd5; color: #c2410c; }
+        .status-red { background: #fee2e2; color: #991b1b; }
+
+        .result-explanation {
+            font-size: 14px;
+            color: #6b7280;
+            line-height: 1.6;
+        }
+
+        /* Visual Scale */
+        .scale-card {
+            display: none;
+        }
+
+        .scale-card.show {
+            display: block;
+        }
+
+        .scale-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .scale-container {
+            position: relative;
+            margin-bottom: 10px;
+        }
+
+        .scale-bar {
+            display: flex;
+            height: 40px;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .scale-segment {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            font-weight: 600;
+            color: white;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+        }
+
+        .scale-green { background: #10b981; flex: 1; }
+        .scale-yellow { background: #f59e0b; flex: 1; }
+        .scale-orange { background: #f97316; flex: 1; }
+        .scale-red { background: #ef4444; flex: 1; }
+
+        .scale-marker {
+            position: absolute;
+            top: -8px;
+            transform: translateX(-50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .marker-value {
+            background: #1a1a2e;
+            color: white;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 700;
+            margin-bottom: 4px;
+            white-space: nowrap;
+        }
+
+        .marker-arrow {
+            width: 0;
+            height: 0;
+            border-left: 8px solid transparent;
+            border-right: 8px solid transparent;
+            border-top: 10px solid #1a1a2e;
+        }
+
+        .scale-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 11px;
+            color: #6b7280;
+            margin-top: 8px;
+        }
+
+        .scale-legend {
+            margin-top: 20px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .legend-item:last-child {
+            border-bottom: none;
+        }
+
+        .legend-item.active {
+            background: #f3f4f6;
+            margin: 0 -30px;
+            padding: 10px 30px;
+            border-radius: 8px;
+        }
+
+        .legend-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 12px;
+            flex-shrink: 0;
+        }
+
+        .dot-green { background: #10b981; }
+        .dot-yellow { background: #f59e0b; }
+        .dot-orange { background: #f97316; }
+        .dot-red { background: #ef4444; }
+
+        .legend-range {
+            font-size: 13px;
+            font-weight: 600;
+            color: #374151;
+            min-width: 100px;
+        }
+
+        .legend-text {
+            font-size: 13px;
+            color: #6b7280;
+        }
+
+        .legend-item.active .legend-text {
+            font-weight: 600;
+            color: #1a1a2e;
+        }
+
+        .your-result-tag {
+            display: none;
+            font-size: 10px;
+            font-weight: 700;
+            color: #3b82f6;
+            margin-left: auto;
+            text-transform: uppercase;
+        }
+
+        .legend-item.active .your-result-tag {
+            display: block;
+        }
+
+        /* Simple Banner */
+        .simple-banner {
+            display: none;
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid #e5e7eb;
+        }
+
+        .simple-banner.show {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .banner-icon {
+            flex-shrink: 0;
+            width: 50px;
+            height: 50px;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .banner-icon img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .banner-content {
+            flex: 1;
+        }
+
+        .banner-text {
+            font-size: 14px;
+            color: #374151;
+            line-height: 1.5;
+            margin-bottom: 8px;
+        }
+
+        .banner-link {
+            display: inline-flex;
+            align-items: center;
+            font-size: 14px;
+            font-weight: 600;
+            color: #3b82f6;
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+
+        .banner-link:hover {
+            color: #2563eb;
+        }
+
+        .banner-link svg {
+            margin-left: 4px;
+            transition: transform 0.2s;
+        }
+
+        .banner-link:hover svg {
+            transform: translateX(3px);
+        }
+
+        /* Post Preview Card */
+        .post-card {
+            display: none;
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+            text-decoration: none;
+            color: inherit;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .post-card.show {
+            display: block;
+        }
+
+        .post-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.15);
+        }
+
+        .post-image {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+        }
+
+        .post-content {
+            padding: 20px;
+        }
+
+        .post-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #1a1a2e;
+            margin-bottom: 8px;
+        }
+
+        .post-desc {
+            font-size: 14px;
+            color: #6b7280;
+            line-height: 1.5;
+        }
+
+        .disclaimer {
+            font-size: 11px;
+            color: #9ca3af;
+            text-align: center;
+            margin-top: 20px;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo">SE ERIZA LA IGUANA</div>
+            <h1>Calculadora QUICKI</h1>
+            <p class="subtitle">Índice de Sensibilidad a la Insulina</p>
+        </div>
+
+        <div class="card">
+            <div class="input-group">
+                <label>
+                    Glucosa en Ayunas
+                    <span class="input-hint">(mg/dL)</span>
+                </label>
+                <input type="number" id="glucosa" placeholder="Ej: 93" min="1" max="500">
+            </div>
+
+            <div class="input-group">
+                <label>
+                    Insulina Basal
+                    <span class="input-hint">(uUI/mL o µUI/mL)</span>
+                </label>
+                <input type="number" id="insulina" placeholder="Ej: 12" min="0.1" max="200" step="0.1">
+            </div>
+
+            <button class="calculate-btn" onclick="calcular()">Calcular mi QUICKI</button>
+        </div>
+
+        <!-- 1. RESULTADO CON ESCALA VISUAL -->
+        <div class="card result-card" id="resultCard">
+            <div class="result-value" id="resultValue">--</div>
+            <div class="result-label">Tu Índice QUICKI</div>
+            <div class="result-status" id="resultStatus">--</div>
+            <p class="result-explanation" id="resultExplanation"></p>
+        </div>
+
+        <!-- 2. ESCALA VISUAL CON MARCADOR -->
+        <div class="card scale-card" id="scaleCard">
+            <div class="scale-title">¿Dónde estás en la escala?</div>
+            
+            <div class="scale-container">
+                <div class="scale-bar">
+                    <div class="scale-segment scale-red">< 0.30</div>
+                    <div class="scale-segment scale-orange">0.30-0.34</div>
+                    <div class="scale-segment scale-yellow">0.34-0.45</div>
+                    <div class="scale-segment scale-green">> 0.45</div>
+                </div>
+                <div class="scale-marker" id="scaleMarker">
+                    <div class="marker-value" id="markerValue">0.2995</div>
+                    <div class="marker-arrow"></div>
+                </div>
+            </div>
+            
+            <div class="scale-labels">
+                <span>Alto riesgo</span>
+                <span>Óptimo</span>
+            </div>
+
+            <div class="scale-legend">
+                <div class="legend-item" id="legend-red">
+                    <div class="legend-dot dot-red"></div>
+                    <div class="legend-range">< 0.30</div>
+                    <div class="legend-text">Resistencia severa / Alto riesgo</div>
+                    <div class="your-result-tag">← TÚ</div>
+                </div>
+                <div class="legend-item" id="legend-orange">
+                    <div class="legend-dot dot-orange"></div>
+                    <div class="legend-range">0.30 - 0.339</div>
+                    <div class="legend-text">Resistencia a la insulina</div>
+                    <div class="your-result-tag">← TÚ</div>
+                </div>
+                <div class="legend-item" id="legend-yellow">
+                    <div class="legend-dot dot-yellow"></div>
+                    <div class="legend-range">0.339 - 0.45</div>
+                    <div class="legend-text">Normal / Vigilar</div>
+                    <div class="your-result-tag">← TÚ</div>
+                </div>
+                <div class="legend-item" id="legend-green">
+                    <div class="legend-dot dot-green"></div>
+                    <div class="legend-range">> 0.45</div>
+                    <div class="legend-text">Sensibilidad óptima</div>
+                    <div class="your-result-tag">← TÚ</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. MINI BANNER -->
+        <div class="simple-banner" id="simpleBanner">
+            <div class="banner-icon">
+                <img src="iguana-preview.jpg" alt="Se Eriza la Iguana">
+            </div>
+            <div class="banner-content">
+                <p class="banner-text">¿Cada semana datos y herramientas útiles como esta? Sigue el proceso de cómo construir una healthtech desde cero.</p>
+                <a href="https://seerizalaiguana.substack.com?utm_source=calculadora&utm_medium=banner&utm_campaign=quicki" 
+                   class="banner-link"
+                   target="_blank"
+                   onclick="trackEvent('click', 'newsletter', 'mini_banner')">
+                    Leer más
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                        <path d="M5 12h14M12 5l7 7-7 7"/>
+                    </svg>
+                </a>
+            </div>
+        </div>
+
+        <!-- 4. POST PREVIEW CARD -->
+        <a href="https://seerizalaiguana.substack.com/p/1-por-que-se-llama-asi-y-por-que?utm_source=calculadora&utm_medium=post_card&utm_campaign=quicki" 
+           class="post-card" 
+           id="postCard"
+           target="_blank"
+           onclick="trackEvent('click', 'newsletter', 'post_card')">
+            <img src="iguana-preview.jpg" alt="Se Eriza la Iguana" class="post-image">
+            <div class="post-content">
+                <div class="post-title">#1 - Por qué se llama así y cómo va a funcionar</div>
+                <div class="post-desc">Creando una healthtech desde cero, documentando el proceso y probando que estamos hechos para seguir en el intento.</div>
+            </div>
+        </a>
+
+        <p class="disclaimer">
+            Esta herramienta es solo para fines educativos e informativos. 
+            No constituye un diagnóstico médico. Consulta siempre a tu médico 
+            para interpretar tus resultados de laboratorio.
+        </p>
+    </div>
+
+    <script>
+        trackEvent('page_view', 'calculadora', 'load');
+
+        function calcular() {
+            const glucosa = parseFloat(document.getElementById('glucosa').value);
+            const insulina = parseFloat(document.getElementById('insulina').value);
+
+            if (!glucosa || !insulina || glucosa <= 0 || insulina <= 0) {
+                alert('Por favor ingresa valores válidos de glucosa e insulina.');
+                return;
+            }
+
+            trackEvent('calculate', 'calculadora', 'quicki_calculated');
+
+            const quicki = 1 / (Math.log10(glucosa) + Math.log10(insulina));
+            const quickiRounded = quicki.toFixed(4);
+
+            document.getElementById('resultValue').textContent = quickiRounded;
+            document.getElementById('markerValue').textContent = quickiRounded;
+            
+            // Reset legend highlights
+            document.querySelectorAll('.legend-item').forEach(item => item.classList.remove('active'));
+            
+            let statusText, statusClass, legendId, markerPosition;
+            
+            if (quicki > 0.45) {
+                statusText = '✅ Sensibilidad Óptima';
+                statusClass = 'status-green';
+                legendId = 'legend-green';
+                markerPosition = 87.5 + ((quicki - 0.45) / 0.15) * 12.5;
+                if (markerPosition > 98) markerPosition = 98;
+            } else if (quicki >= 0.339) {
+                statusText = '⚠️ Normal / Vigilar';
+                statusClass = 'status-yellow';
+                legendId = 'legend-yellow';
+                markerPosition = 50 + ((quicki - 0.339) / (0.45 - 0.339)) * 25;
+            } else if (quicki >= 0.30) {
+                statusText = '🟠 Resistencia a la Insulina';
+                statusClass = 'status-orange';
+                legendId = 'legend-orange';
+                markerPosition = 25 + ((quicki - 0.30) / (0.339 - 0.30)) * 25;
+            } else {
+                statusText = '🔴 Resistencia Severa';
+                statusClass = 'status-red';
+                legendId = 'legend-red';
+                markerPosition = (quicki / 0.30) * 25;
+                if (markerPosition < 2) markerPosition = 2;
+            }
+
+            document.getElementById('resultStatus').textContent = statusText;
+            document.getElementById('resultStatus').className = 'result-status ' + statusClass;
+            
+            // Set explanation
+            const explanations = {
+                'status-green': 'Tu cuerpo responde muy bien a la insulina. Sigue así con buenos hábitos.',
+                'status-yellow': 'Estás en un rango aceptable, pero vale la pena monitorear.',
+                'status-orange': 'Tu cuerpo muestra signos de resistencia. Habla con tu médico.',
+                'status-red': 'Resistencia severa. Consulta a tu médico lo antes posible.'
+            };
+            document.getElementById('resultExplanation').textContent = explanations[statusClass];
+            
+            // Position marker
+            document.getElementById('scaleMarker').style.left = markerPosition + '%';
+            
+            // Highlight legend
+            document.getElementById(legendId).classList.add('active');
+            
+            // Show all elements
+            document.getElementById('resultCard').classList.add('show');
+            document.getElementById('scaleCard').classList.add('show');
+            document.getElementById('simpleBanner').classList.add('show');
+            document.getElementById('postCard').classList.add('show');
+            
+            document.getElementById('resultCard').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        document.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                calcular();
+            }
+        });
+    </script>
+</body>
+</html>
